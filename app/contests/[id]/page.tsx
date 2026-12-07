@@ -1,7 +1,8 @@
-// 작성일: 2026-12-08 03:10 (KST)
-// 대회 화면. 지금은 시각과 링크만 있고, 문항·응시·순위표는 다음 단계에서 넣는다.
+// 작성일: 2026-12-08 03:25 (KST)
+// 대회 화면. 공고 2.6.1항
 import { notFound } from 'next/navigation';
 import LogoutButton from '@/components/LogoutButton';
+import SetterPanel, { type Draft } from '@/components/SetterPanel';
 import { getMe } from '@/lib/auth';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { formatKst, revealAt } from '@/lib/time';
@@ -13,31 +14,54 @@ export default async function ContestPage({ params }: { params: Promise<{ id: st
   const { user, profile } = await getMe();
 
   const admin = createAdminClient();
-  const { data: contest } = await admin
+
+  const { data: contest, error: contestError } = await admin
     .from('qz_contests')
-    .select('id, setter_id, title, starts_at, ends_at')
+    .select('id, setter_id, title, starts_at, ends_at, source_text')
     .eq('id', id)
     .maybeSingle();
 
+  if (contestError) {
+    console.error('[qz] 대회 조회 실패:', contestError.message, contestError.details ?? '');
+  }
   if (!contest) notFound();
-
-  const { count: approvedCount } = await admin
-    .from('qz_questions')
-    .select('id', { count: 'exact', head: true })
-    .eq('contest_id', id)
-    .eq('approved', true);
 
   const isOwner = !!user && user.id === contest.setter_id;
   const now = Date.now();
   const started = now >= new Date(contest.starts_at).getTime();
   const ended = now > new Date(contest.ends_at).getTime();
 
+  // 출제자 본인에게만 문항을 내려보낸다. 정답도 여기서만 나간다.
+  let drafts: Draft[] = [];
+  let approvedList: Draft[] = [];
+  let approvedCount = 0;
+
+  if (isOwner) {
+    const { data: qs, error: qError } = await admin
+      .from('qz_questions')
+      .select('id, body, choices, correct_choice, approved, criterion, evidence, evidence_source, origin')
+      .eq('contest_id', id)
+      .order('created_at', { ascending: true });
+    if (qError) console.error('[qz] 문항 조회 실패:', qError.message, qError.details ?? '');
+    const rows = (qs ?? []) as (Draft & { approved: boolean })[];
+    drafts = rows.filter((q) => !q.approved);
+    approvedList = rows.filter((q) => q.approved);
+    approvedCount = approvedList.length;
+  } else {
+    const { count } = await admin
+      .from('qz_questions')
+      .select('id', { count: 'exact', head: true })
+      .eq('contest_id', id)
+      .eq('approved', true);
+    approvedCount = count ?? 0;
+  }
+
   return (
     <>
       <p className="muted"><a href="/">← 대회 목록</a></p>
 
-      <div style={{ display: 'flex', alignItems: 'start', justifyContent: 'space-between' }}>
-        <h1>{contest.title}</h1>
+      <div style={{ display: 'flex', alignItems: 'start', justifyContent: 'space-between', gap: 12 }}>
+        <h1 style={{ marginBottom: 0 }}>{contest.title}</h1>
         {user && <LogoutButton />}
       </div>
 
@@ -48,19 +72,49 @@ export default async function ContestPage({ params }: { params: Promise<{ id: st
             <tr><th>종료 시각</th><td>{formatKst(contest.ends_at)}</td></tr>
             <tr><th>정답 공개</th><td>{formatKst(revealAt(contest.ends_at))}</td></tr>
             <tr><th>상태</th><td>{!started ? '시작 전' : ended ? '끝남' : '진행 중'}</td></tr>
-            <tr><th>승인한 문항</th><td>{approvedCount ?? 0}개</td></tr>
+            <tr><th>승인한 문항</th><td>{approvedCount}개</td></tr>
           </tbody>
         </table>
       </div>
 
-      <div className="card">
-        <p className="muted" style={{ margin: 0 }}>
-          문항 등록, 응시, 내 답안, 순위표는 다음 단계에서 들어갑니다.
-          {isOwner && ' (이 대회의 출제자로 보고 있습니다)'}
-          {!user && ' 지금은 로그인하지 않은 상태로 보고 있습니다.'}
-          {user && profile && !isOwner && profile.role === 'player' && ' 응시자로 보고 있습니다.'}
-        </p>
-      </div>
+      <p>
+        <a data-testid="leaderboard-link" href={`/contests/${id}/board`}>순위표</a>
+        {profile?.role === 'player' && (
+          <>
+            {' · '}
+            <a data-testid="my-answers-link" href={`/contests/${id}/mine`}>내 답안</a>
+          </>
+        )}
+        {isOwner && (
+          <>
+            {' · '}
+            <a href={`/contests/${id}/attempts`}>응시 목록</a>
+          </>
+        )}
+      </p>
+
+      {isOwner ? (
+        <>
+          {started && (
+            <p className="danger">
+              대회가 시작되어 문항·정답·시각을 고칠 수 없습니다. (공고 2.2절 3번)
+            </p>
+          )}
+          <SetterPanel
+            contestId={id}
+            initialSource={contest.source_text ?? ''}
+            drafts={drafts}
+            approved={approvedList}
+            locked={started}
+          />
+        </>
+      ) : (
+        <div className="card">
+          <p className="muted" style={{ margin: 0 }}>
+            응시 화면과 순위표는 다음 단계에서 들어갑니다.
+          </p>
+        </div>
+      )}
     </>
   );
 }
