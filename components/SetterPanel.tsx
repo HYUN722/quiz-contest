@@ -1,4 +1,5 @@
 // 작성일: 2026-12-08 03:25 (KST)
+// 수정일: 2026-12-08 03:55 (KST) — AI 초안 단추 추가 (공고 2.6.4항 ai-draft)
 // 출제자가 쓰는 칸 전부. 공고 2.6.4항·2.6.5항
 //
 // result 표지는 이 화면에 하나만 둔다. 채점 프로그램이 하나만 찾기 때문이다.
@@ -63,6 +64,12 @@ export default function SetterPanel({ contestId, initialSource, drafts, approved
     await send(`/api/contests/${contestId}/source`, { source_text: source });
   }
 
+  async function aiDraft() {
+    // 공고 2.5절 1번 — source-text 의 자료로 초안을 만든다.
+    // 실패하면 result 에 「실패」가 나오고, 아래 문항 넣기 칸으로 직접 등록하면 된다.
+    await send(`/api/contests/${contestId}/ai-draft`);
+  }
+
   async function saveQuestion(e: React.FormEvent) {
     e.preventDefault();
     const okRes = await send(`/api/contests/${contestId}/questions`, {
@@ -102,10 +109,18 @@ export default function SetterPanel({ contestId, initialSource, drafts, approved
             onChange={(e) => setSource(e.target.value)}
             disabled={locked}
           />
-          <button data-testid="source-save" type="submit" disabled={busy || locked} style={{ marginTop: 8 }}>
-            자료 저장
-          </button>
+          <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
+            <button data-testid="source-save" type="submit" disabled={busy || locked}>
+              자료 저장
+            </button>
+            <button data-testid="ai-draft" type="button" onClick={aiDraft} disabled={busy || locked}>
+              AI 초안 만들기
+            </button>
+          </div>
         </form>
+        <p className="muted" style={{ margin: '8px 0 0' }}>
+          AI 초안이 실패하면 아래 「문항 넣기」 칸으로 직접 등록하세요.
+        </p>
       </div>
 
       {/* ── 문항 넣기 ──────────────────────────────── */}
