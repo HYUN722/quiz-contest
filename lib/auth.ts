@@ -24,11 +24,15 @@ export async function getSessionUser() {
 /** 프로필. 아직 역할을 고르지 않았으면 null */
 export async function getProfile(userId: string): Promise<Profile | null> {
   const admin = createAdminClient();
-  const { data } = await admin
+  const { data, error } = await admin
     .from('qz_profiles')
     .select('user_id, display_name, role')
     .eq('user_id', userId)
     .maybeSingle();
+  if (error) {
+    // 권한이 없거나 연결이 끊긴 경우를 조용히 넘기지 않는다
+    console.error('[qz] qz_profiles 조회 실패:', error.message, error.details ?? '', error.hint ?? '');
+  }
   return (data as Profile) ?? null;
 }
 

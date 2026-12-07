@@ -1,4 +1,5 @@
 -- 작성일: 2026-12-08 02:45 (KST)
+-- 수정일: 2026-12-08 03:10 (KST) — service_role 에 Data API 권한을 돌려주는 4.5절 추가
 -- 공정한 온라인 퀴즈 대회 웹 앱 — DB 정의 (테이블, 제약, 정책)
 -- 공고 2.7.2항: 마감 판의 DB 정의를 db/schema.sql 로 저장소에 넣어야 함
 --
@@ -130,6 +131,31 @@ grant select (id, setter_id, title, starts_at, ends_at)
 --   · qz_profiles         (남의 역할)
 --   · qz_contests.source_text
 -- 를 읽거나 쓸 수 없다.
+
+-- ============================================================
+-- 4.5 service_role 에는 권한을 돌려준다
+-- ============================================================
+--
+-- 프로젝트를 만들 때 「Grant API access to new tables automatically」를 껐다.
+-- 이 설정이 꺼져 있으면 새 테이블에서 select/insert/update/delete 권한이
+-- anon·authenticated 뿐 아니라 service_role 에서도 거둬진다.
+--
+-- 확인한 방법 (2026-12-08):
+--   select grantee, table_name, privilege_type
+--     from information_schema.role_table_grants
+--    where table_schema='public' and table_name like 'qz\\_%'
+--      and grantee in ('anon','authenticated','service_role');
+--   → service_role 에 REFERENCES / TRIGGER / TRUNCATE 만 15줄.
+--     select·insert·update·delete 가 없어서 서버 라우트가 아무것도 못 했다.
+--
+-- service_role 은 서버에서만 쓰는 secret 키의 역할이고 브라우저로 내려가지 않는다.
+-- 서버 라우트는 권한을 받은 뒤에도 로그인·역할·소유자·시각을 직접 확인한다.
+
+grant select, insert, update, delete on qz_profiles  to service_role;
+grant select, insert, update, delete on qz_contests  to service_role;
+grant select, insert, update, delete on qz_questions to service_role;
+grant select, insert, update, delete on qz_attempts  to service_role;
+grant select, insert, update, delete on qz_responses to service_role;
 
 -- ============================================================
 -- 5. RLS 정책 — 권한이 열린 뒤에 행을 한 번 더 거른다

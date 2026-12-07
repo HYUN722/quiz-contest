@@ -49,7 +49,10 @@ export async function POST(request: Request) {
     .select('id')
     .single();
 
-  if (error) return blocked('대회를 저장하지 못했습니다');
+  if (error) {
+    console.error('[qz] /api/contests insert 실패:', error.message, error.details ?? '', error.hint ?? '');
+    return blocked('대회를 저장하지 못했습니다');
+  }
 
   return ok('저장', { id: data.id });
 }

@@ -32,6 +32,8 @@ export async function POST(request: Request) {
     .insert({ user_id: user.id, display_name: displayName, role });
 
   if (error) {
+    // 까닭은 서버 로그에만 남긴다. 응답에 DB 사정을 그대로 내보내지 않는다.
+    console.error('[qz] /api/role insert 실패:', error.message, error.details ?? '', error.hint ?? '');
     // 동시에 두 번 눌러 중복 생성이 시도된 경우도 여기로 온다
     return blocked('역할을 저장하지 못했습니다');
   }

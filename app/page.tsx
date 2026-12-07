@@ -35,10 +35,15 @@ export default async function HomePage() {
   if (user && !profile) redirect('/role');
 
   const admin = createAdminClient();
-  const { data } = await admin
+  const { data, error } = await admin
     .from('qz_contests')
     .select('id, title, starts_at, ends_at')
     .order('starts_at', { ascending: false });
+
+  if (error) {
+    // 조회가 실패하면 목록이 비어 있는 것과 화면이 같아진다. 로그로 구분한다.
+    console.error('[qz] qz_contests 조회 실패:', error.message, error.details ?? '', error.hint ?? '');
+  }
 
   const contests = (data ?? []) as ContestRow[];
   const now = Date.now();
