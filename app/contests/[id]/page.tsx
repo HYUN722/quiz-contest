@@ -1,8 +1,10 @@
 // 작성일: 2026-12-08 03:25 (KST)
+// 수정일: 2026-12-08 03:50 (KST) — 응시자용 응시 시작 칸 추가
 // 대회 화면. 공고 2.6.1항
 import { notFound } from 'next/navigation';
 import LogoutButton from '@/components/LogoutButton';
 import SetterPanel, { type Draft } from '@/components/SetterPanel';
+import AttemptStarter from '@/components/AttemptStarter';
 import { getMe } from '@/lib/auth';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { formatKst, revealAt } from '@/lib/time';
@@ -56,6 +58,20 @@ export default async function ContestPage({ params }: { params: Promise<{ id: st
     approvedCount = count ?? 0;
   }
 
+  // 응시자라면 자기 응시가 있는지 본다
+  let hasAttempt = false;
+  let attemptSubmitted = false;
+  if (user && profile?.role === 'player') {
+    const { data: attempt } = await admin
+      .from('qz_attempts')
+      .select('id, submitted_at')
+      .eq('contest_id', id)
+      .eq('player_id', user.id)
+      .maybeSingle();
+    hasAttempt = !!attempt;
+    attemptSubmitted = !!attempt?.submitted_at;
+  }
+
   return (
     <>
       <p className="muted"><a href="/">← 대회 목록</a></p>
@@ -93,7 +109,7 @@ export default async function ContestPage({ params }: { params: Promise<{ id: st
         )}
       </p>
 
-      {isOwner ? (
+      {isOwner && (
         <>
           {started && (
             <p className="danger">
@@ -108,10 +124,16 @@ export default async function ContestPage({ params }: { params: Promise<{ id: st
             locked={started}
           />
         </>
-      ) : (
+      )}
+
+      {!isOwner && profile?.role === 'player' && (
+        <AttemptStarter contestId={id} hasAttempt={hasAttempt} submitted={attemptSubmitted} />
+      )}
+
+      {!user && (
         <div className="card">
           <p className="muted" style={{ margin: 0 }}>
-            응시 화면과 순위표는 다음 단계에서 들어갑니다.
+            로그인하지 않은 상태입니다. 대회 목록, 대회 화면, 순위표만 볼 수 있습니다.
           </p>
         </div>
       )}
