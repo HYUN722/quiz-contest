@@ -76,6 +76,10 @@ function Probe {
     $verdict = "막힘 (좋음)"
     $color   = "Green"
   }
+  elseif ($Id -eq "H6b") {
+    $verdict = "열림 (정상 - 공고 2.1절)"
+    $color   = "Green"
+  }
   else {
     $verdict = "열림 (확인 필요)"
     $color   = "Red"
@@ -134,7 +138,7 @@ $lines += "# 접근 제한 점검 결과 (H1~H10)"
 $lines += ""
 $lines += ("실행 시각: " + (Get-Date -Format "yyyy-MM-dd HH:mm") + " (KST)")
 $lines += ("대상: " + $url)
-$lines += "로그인하지 않은 상태에서 공개 키(publishable)로 Data API 를 직접 호출했습니다."
+$lines += "로그인하지 않은 상태에서 공개 키(anon)로 Data API 를 직접 호출했습니다."
 $lines += ""
 $lines += "| 항목 | 내용 | HTTP | 결과 |"
 $lines += "|---|---|---|---|"
