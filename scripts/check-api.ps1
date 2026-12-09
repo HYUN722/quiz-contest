@@ -2,7 +2,7 @@
 #
 # 배포된 앱의 서버 라우트를 로그인하지 않은 채로 찌른다.
 # 모두 「막힘」으로 거절되어야 하고, 응답에 DB 구조나 키가 새면 안 된다.
-# (TEST-PLAN H13, H14, H15, H19, H20)
+# (TEST-PLAN H13, H14, H15, H20 — H19 는 로그인이 필요해 따로 본다)
 #
 # 쓰는 법:  powershell -ExecutionPolicy Bypass -File scripts\check-api.ps1
 
@@ -108,7 +108,9 @@ $bad = @()
 foreach ($r in $results) { if (-not $r.Ok) { $bad += $r.Id } }
 
 if ($bad.Count -eq 0) {
-  Write-Host "전부 막혔고, 응답에 DB 구조나 키가 새지 않았습니다. (H13, H14, H15, H19, H20 통과)" -ForegroundColor Green
+  Write-Host "전부 막혔고, 응답에 DB 구조나 키가 새지 않았습니다. (H13, H14, H15, H20 통과)" -ForegroundColor Green
+  Write-Host "주의: 응답이 모두 「로그인이 필요합니다」이므로 H19(입력 검증)는 여기서 확인되지 않았습니다." -ForegroundColor Yellow
+  Write-Host "      H19 는 로그인한 상태에서 따로 확인해야 합니다. (scripts\h19-console.js)" -ForegroundColor Yellow
 } else {
   Write-Host ("확인이 필요한 항목 " + $bad.Count + "개: " + ($bad -join ", ")) -ForegroundColor Red
 }
@@ -123,6 +125,11 @@ $lines += ("실행 시각: " + (Get-Date -Format "yyyy-MM-dd HH:mm") + " (KST)")
 $lines += ("대상: " + $app + "  - 로그인하지 않은 상태에서 서버 라우트를 직접 호출")
 $lines += ""
 $lines += "각 줄의 판정은 (1) 요청이 거절되었는가 (2) 응답에 표 이름/키/스택이 새지 않았는가 를 함께 본 것입니다."
+$lines += ""
+$lines += "**이 점검으로 확인된 것은 H13, H14, H15, H20 입니다.**"
+$lines += "응답이 모두 「막힘: 로그인이 필요합니다」인데, 이는 로그인 검사가 맨 앞에 있어서"
+$lines += "엉뚱한 입력이 검증 단계까지 가지 못했다는 뜻입니다."
+$lines += "따라서 **H19(입력 검증)는 이 점검으로 확인되지 않았고**, 로그인한 상태에서 따로 확인합니다."
 $lines += ""
 $lines += "| 항목 | 내용 | HTTP | 결과 |"
 $lines += "|---|---|---|---|"
