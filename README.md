@@ -73,7 +73,7 @@ Next.js(App Router) + Vercel + Supabase 로 만들었습니다.
 | 이름 | 쓰는 곳 |
 |---|---|
 | `NEXT_PUBLIC_SUPABASE_URL` | 브라우저·서버 |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | 브라우저 (공개해도 되는 키) |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | 브라우저 (공개해도 되는 키) |
 | `SUPABASE_SECRET_KEY` | **서버만** (절대 공개 금지) |
 | `OPENROUTER_API_KEY` | 서버만 (AI 초안) |
 

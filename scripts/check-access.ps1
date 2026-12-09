@@ -1,5 +1,6 @@
 ﻿# 작성일: 2026-12-10 01:25 (KST)
 # 수정일: 2026-12-10 01:30 (KST) — PowerShell 5.1 에서 돌아가도록 고침 (BOM, if 문법)
+# 수정일: 2026-12-10 01:33 (KST) — 공개 키 이름을 NEXT_PUBLIC_SUPABASE_ANON_KEY 로 바로잡음
 #
 # 공개 키(publishable)로 Data API 를 직접 찔러서
 # RLS 와 테이블 권한이 실제로 막는지 확인한다. (공고 2.7.1항 / TEST-PLAN H1~H10)
@@ -15,11 +16,13 @@ if (-not (Test-Path $envFile)) { Write-Error '.env.local 이 없습니다'; exit
 $url = $null
 $key = $null
 foreach ($line in Get-Content $envFile) {
-  if ($line -match '^\s*NEXT_PUBLIC_SUPABASE_URL\s*=\s*(.+)\s*$')             { $url = $Matches[1].Trim('"').Trim() }
-  if ($line -match '^\s*NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY\s*=\s*(.+)\s*$') { $key = $Matches[1].Trim('"').Trim() }
+  # 파일 맨 앞에 BOM 이 붙어 있을 수 있으므로 떼어낸다
+  $line = $line -replace "^\uFEFF", ""
+  if ($line -match '^\s*NEXT_PUBLIC_SUPABASE_URL\s*=\s*(.+)\s*$')      { $url = $Matches[1].Trim('"').Trim() }
+  if ($line -match '^\s*NEXT_PUBLIC_SUPABASE_ANON_KEY\s*=\s*(.+)\s*$') { $key = $Matches[1].Trim('"').Trim() }
 }
 if (-not $url) { Write-Error '.env.local 에서 NEXT_PUBLIC_SUPABASE_URL 을 찾지 못했습니다'; exit 1 }
-if (-not $key) { Write-Error '.env.local 에서 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY 를 찾지 못했습니다'; exit 1 }
+if (-not $key) { Write-Error '.env.local 에서 NEXT_PUBLIC_SUPABASE_ANON_KEY 를 찾지 못했습니다'; exit 1 }
 
 Write-Host "대상: $url   (공개 키 사용, 로그인 안 한 상태)" -ForegroundColor Cyan
 Write-Host ""
