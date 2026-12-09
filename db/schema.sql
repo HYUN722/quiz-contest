@@ -120,8 +120,16 @@ revoke all on qz_attempts  from anon, authenticated;
 revoke all on qz_responses from anon, authenticated;
 
 -- 대회 목록과 대회 화면은 외부인도 볼 수 있어야 한다 (공고 2.1절).
--- 이 다섯 열만 연다. source_text 는 일부러 뺐다.
-grant select (id, setter_id, title, starts_at, ends_at)
+-- 이 네 열만 연다. source_text 는 일부러 뺐다.
+--
+-- setter_id 를 뺀 까닭 (2026-12-10, Supabase MCP 로 점검하다가 좁힘):
+--   이 앱은 브라우저에서 데이터베이스를 직접 읽지 않는다.
+--   lib/supabase/client.ts 는 로그인·로그아웃에만 쓰이고,
+--   클라이언트 코드에 .from() 호출이 하나도 없다.
+--   따라서 대회를 연 사람의 고유 번호를 바깥에 열어 둘 까닭이 없다.
+--   공고 2.7.3항은 setter_id 열이 "표에 있어야" 한다고 요구할 뿐,
+--   공개하라고 요구하지 않는다.
+grant select (id, title, starts_at, ends_at)
   on qz_contests to anon, authenticated;
 
 -- 그 밖의 테이블은 권한을 주지 않는다. 따라서 publishable 키로는

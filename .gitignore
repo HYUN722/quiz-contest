@@ -13,3 +13,6 @@ npm-debug.log*
 .vercel
 next-env.d.ts
 *.tsbuildinfo
+
+# Playwright MCP 가 남기는 기록
+.playwright-mcp/

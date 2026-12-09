@@ -38,11 +38,12 @@ Supabase 프로젝트를 만들 때 **「Grant API access to new tables automati
 
 | 역할 | 테이블 | 권한 |
 |---|---|---|
-| `anon`, `authenticated` | `qz_contests` | `SELECT (id, setter_id, title, starts_at, ends_at)` |
+| `anon`, `authenticated` | `qz_contests` | `SELECT (id, title, starts_at, ends_at)` |
 | `anon`, `authenticated` | 그 밖의 모든 `qz_` 테이블 | **없음** |
 
 - 대회 목록과 대회 화면은 외부인도 봐야 하므로(공고 2.1절) 이것만 연다
 - `qz_contests.source_text`(대회의 자료)는 **열 권한에서 뺀다**
+- `qz_contests.setter_id` 도 **뺀다**(2026-12-10) — 브라우저가 DB를 직접 읽지 않으므로 대회를 연 사람의 고유 번호를 공개할 까닭이 없다
 - `qz_questions` 는 통째로 닫는다. 따라서 **`correct_choice` 는 어떤 경로로도 Data API로 새어 나가지 않는다**
 - `qz_attempts`, `qz_responses`, `qz_profiles` 도 닫는다. 남의 답안·점수·이메일을 직접 읽을 수 없다
 
