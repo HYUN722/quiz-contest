@@ -25,3 +25,6 @@ report/evidence/원본/
 
 # 초안 백업
 *.bak
+
+# 클로드 코드가 사람마다 따로 만드는 설정 (MCP 설정은 .mcp.json 에 있음)
+.claude/settings.local.json
