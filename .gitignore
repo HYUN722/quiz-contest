@@ -19,3 +19,9 @@ next-env.d.ts
 
 # 지울 예정 (중복 그림)
 _to_delete_*/
+
+# 캡처 원본 (보고서 PDF 에 들어가 있으므로 저장소에는 넣지 않는다)
+report/evidence/원본/
+
+# 초안 백업
+*.bak

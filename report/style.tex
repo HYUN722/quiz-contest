@@ -1,0 +1,60 @@
+% 작성일: 2026-12-12 05:00 (KST)
+% 보고서 PDF 모양을 정하는 파일
+
+\usepackage{titlesec}
+\usepackage{xcolor}
+\usepackage{enumitem}
+
+\definecolor{accent}{HTML}{1F4E79}
+\definecolor{rulegray}{HTML}{C9D6E2}
+\definecolor{codebg}{HTML}{F5F7FA}
+
+% 제목 — 고딕, 진한 남색, 아래 가는 줄
+\titleformat{\section}
+  {\sffamily\LARGE\bfseries\color{accent}}{\thesection}{0.6em}{}
+  [\vspace{-0.75em}{\color{rulegray}\rule{\linewidth}{1pt}}]
+\titleformat{\subsection}
+  {\sffamily\large\bfseries\color{accent!85}}{\thesubsection}{0.55em}{}
+\titleformat{\subsubsection}
+  {\sffamily\normalsize\bfseries}{}{0em}{}
+
+\titlespacing*{\section}{0pt}{2.0em}{1.0em}
+\titlespacing*{\subsection}{0pt}{1.4em}{0.6em}
+\titlespacing*{\subsubsection}{0pt}{1.0em}{0.4em}
+
+% 본문 — 들여쓰기 대신 문단 사이를 띄운다
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.6em}
+\linespread{1.22}
+
+% 목록 간격
+\setlist[itemize]{itemsep=0.25em, topsep=0.4em, leftmargin=1.2em}
+\setlist[enumerate]{itemsep=0.25em, topsep=0.4em, leftmargin=1.4em}
+
+% 인용 — 왼쪽에 세로 줄
+\usepackage{mdframed}
+\renewenvironment{quote}
+  {\begin{mdframed}[leftline=true, topline=false, bottomline=false, rightline=false,
+    linewidth=3pt, linecolor=rulegray, innerleftmargin=1em, innertopmargin=0.4em,
+    innerbottommargin=0.4em, skipabove=0.8em, skipbelow=0.8em]}
+  {\end{mdframed}}
+
+% 그림 설명 — 작고 흐리게, 가운데
+\usepackage{float}
+\floatplacement{figure}{H}
+\usepackage{caption}
+\captionsetup{font={small}, labelfont={bf,sf}, textfont={it}, skip=6pt}
+\renewcommand{\figurename}{그림}
+\renewcommand{\contentsname}{목차}
+\renewcommand{\tablename}{표}
+
+% 표 — 글자 조금 작게
+\let\oldtabular\tabular
+\renewcommand{\tabular}{\small\oldtabular}
+
+% 쪽 번호
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\small\color{accent!70}\thepage}
+\renewcommand{\headrulewidth}{0pt}
